@@ -10,3 +10,7 @@ The instructions are:
 > The original Kak- also has an implicit loop, which is not implemented here.
 
 In this implementation, the tape is only 2048 cells and the source code can be max. 4096 characters. The creator of this project really likes constraints...
+
+
+> [!NOTE]
+> TODO: Remake as a compiler using Brainfuck Compiler as base
