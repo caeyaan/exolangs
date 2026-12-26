@@ -72,7 +72,7 @@ int ReadTheSourceAndFindKnownSymbols(char* filename)
 int ConvertUnderstandingIntoActions(int srcLen)
 {
     if (srcLen == -1) return -1;
-    Say("Translating BF into x86_64...");
+    Say("Translating Kak- into x86_64...");
 
     int r = 0;
     int w = HEADERS_SZ;
