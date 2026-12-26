@@ -126,6 +126,84 @@ int ConvertUnderstandingIntoActions(int srcLen)
                 break;
         }
     }
+    // Convert Tape to ASCII
+    {
+        // esi = tape start (0x400082)
+        code[w++] = 0xBE;
+        code[w++] = 0x82;
+        code[w++] = 0x00;
+        code[w++] = 0x40;
+        code[w++] = 0x00;
+
+        // ecx = 256 (loop counter)
+        code[w++] = 0xB9;
+        code[w++] = 0x00;
+        code[w++] = 0x01;
+        code[w++] = 0x00;
+        code[w++] = 0x00;
+
+        // convert:
+
+        // cmp byte ptr [rsi], 0xFF
+        code[w++] = 0x80;
+        code[w++] = 0x3E;
+        code[w++] = 0xFF;
+
+        // jne IS_ZERO (skip the 3-byte mov and 2-byte jmp)
+        code[w++] = 0x75;
+        code[w++] = 0x05;
+
+        // [rsi] = '1'
+        code[w++] = 0xC6;
+        code[w++] = 0x06;
+        code[w++] = 0x31;
+
+        // jmp NEXT (skip the 3-byte mov at IS_ZERO)
+        code[w++] = 0xEB;
+        code[w++] = 0x03;
+
+        // IS_ZERO:
+        // [rsi] = '0'
+        code[w++] = 0xC6;
+        code[w++] = 0x06;
+        code[w++] = 0x30;
+
+        // NEXT:
+        // inc rsi
+        code[w++] = 0x48;
+        code[w++] = 0xFF;
+        code[w++] = 0xC6;
+
+        // loop convert (branch back 18 bytes)
+        code[w++] = 0xE2;
+        code[w++] = 0xEE;
+    }
+    // Write Output
+    {
+        // eax = syscall 'write'
+        code[w++] = 0xB8;
+        code[w++] = 0x01;
+        w += 3;
+        // edi = fd 'stdout'
+        code[w++] = 0xBF;
+        code[w++] = 0x01;
+        w += 3;
+        // esi (buff) = 0x400082 (tape[0])
+        code[w++] = 0xBE;
+        code[w++] = 0x82;
+        code[w++] = 0x00;
+        code[w++] = 0x40;
+        code[w++] = 0x00;
+        // edx (bytes to write) = 256
+        code[w++] = 0xBA;
+        code[w++] = 0x00;
+        code[w++] = 0x01;
+        code[w++] = 0x00;
+        code[w++] = 0x00;
+        // syscall
+        code[w++] = 0x0F;
+        code[w++] = 0x05;
+    }
     // exit
     {
         // eax = syscall 'exit'

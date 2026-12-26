@@ -13,6 +13,6 @@ In this implementation, the tape is only 2048 cells and the source code can be m
 
 # Todo
 - [x] Make a compiler
-- [ ] Add convenient output
+- [x] Add convenient output
 - [ ] Add implicit loop
 
