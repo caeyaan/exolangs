@@ -18,6 +18,9 @@ char code[6144] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 };
 
+int returnStack[256];
+int returnStackSize;
+
 
 void Say(char* msg)
 {
@@ -114,9 +117,50 @@ int TranslateCharactersToML(int srcLen)
                 break;
             case '.':
                 break;
-            case '[':
+            case '[': // je
+                // cmp [rax] == 0
+                code[w++] = 0x80;
+                code[w++] = 0x38;
+                code[w++] = 0x00;
+
+                // je <placeholder (0)>
+                code[w++] = 0x0F;
+                code[w++] = 0x84;
+                returnStack[returnStackSize++] = w;
+                w += 4; // ignore displacement, will be set later
                 break;
-            case ']':
+            case ']': // jne
+                // cmp [rax] == 0
+                code[w++] = 0x80;
+                code[w++] = 0x38;
+                code[w++] = 0x00;
+
+                // jne back to `[`
+                code[w++] = 0x0F;
+                code[w++] = 0x85;
+                int jneDisplacement = w;
+                w += 4; // ignore displacement, will be set later
+
+                int afterJne = w;
+                int jeDisplacement = returnStack[--returnStackSize];
+                int loopBodyStart = jeDisplacement + 4;
+
+                // jne displacement = loopBodyStart - address after JNE
+                unsigned int displacementResult = (unsigned int)(loopBodyStart - afterJne);
+
+                unsigned _BitInt(32) bytes = (unsigned _BitInt(32)) displacementResult;
+                code[jneDisplacement + 0] = bytes & 0x000000FF;
+                code[jneDisplacement + 1] = (bytes & 0x0000FF00) >> 8;
+                code[jneDisplacement + 2] = (bytes & 0x00FF0000) >> 16;
+                code[jneDisplacement + 3] = (bytes & 0xFF000000) >> 24;
+
+                // je displacement = address after JNE - address after JE
+                displacementResult = (unsigned int)(afterJne - (jeDisplacement + 4));
+                bytes = (unsigned _BitInt(32)) displacementResult;
+                code[jeDisplacement + 0] = bytes & 0x000000FF;
+                code[jeDisplacement + 1] = (bytes & 0x0000FF00) >> 8;
+                code[jeDisplacement + 2] = (bytes & 0x00FF0000) >> 16;
+                code[jeDisplacement + 3] = (bytes & 0xFF000000) >> 24;
                 break;
             case '>': // inc eax
                 code[w++] = 0xFF;
