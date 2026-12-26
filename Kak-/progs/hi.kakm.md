@@ -1,6 +1,10 @@
 # print("hi") in Kak-
 
-This is my journey of printing "hi" with Kak-.
+This is my journey of printing "hi" with Kak-. This is *also* the **actual source code**.
+Compile it if you don't believe me.
+```sh
+../Kak- hi.kakm.md hi
+```
 
 ## Finding the right bits
 
@@ -42,7 +46,6 @@ Never doing this again. Tho to sum up:
 - to put a zero, use 
     `[exclamation point] [uppercase i] [exclamation point]`
 
->
-> [!NOTE]
+> Quick note:
 > isn't it fun how this whole source file is fully viewable as markdown
 > fr you can compile ts lol
