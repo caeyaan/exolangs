@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <sys/stat.h>
 
 #define HEADERS_SZ 120
 #define TAPE_SZ 256
@@ -113,10 +114,6 @@ int TranslateCharactersToML(int srcLen)
                 code[w++] = 0xFE;
                 code[w++] = 0x08;
                 break;
-            case ',':
-                break;
-            case '.':
-                break;
             case '[': // je
                 // cmp [rax] == 0
                 code[w++] = 0x80;
@@ -169,6 +166,60 @@ int TranslateCharactersToML(int srcLen)
             case '<': // dec eax
                 code[w++] = 0xFF;
                 code[w++] = 0xC8;
+                break;
+            case ',':
+                // ebx = eax (backup)
+                code[w++] = 0x8B;
+                code[w++] = 0xD8;
+                {
+                    // eax = syscall 'read'
+                    code[w++] = 0xB8;
+                    w += 4;
+                    // edi = fd 'stdin'
+                    code[w++] = 0xBF;
+                    w += 4;
+                    // esi (buff) = eax
+                    code[w++] = 0x89;
+                    code[w++] = 0xDE;
+                    // edx (bytes to read) = 1
+                    code[w++] = 0xBA;
+                    code[w++] = 0x01;
+                    w += 3;
+                    // syscall
+                    code[w++] = 0x0F;
+                    code[w++] = 0x05;
+                }
+                // eax = ebx (restore backup)
+                code[w++] = 0x8B;
+                code[w++] = 0xC3;
+                break;
+            case '.':
+                // ebx = eax (backup)
+                code[w++] = 0x8B;
+                code[w++] = 0xD8;
+                {
+                    // eax = syscall 'write'
+                    code[w++] = 0xB8;
+                    code[w++] = 0x01;
+                    w += 3;
+                    // edi = fd 'stdout'
+                    code[w++] = 0xBF;
+                    code[w++] = 0x01;
+                    w += 3;
+                    // esi (buff) = eax
+                    code[w++] = 0x89;
+                    code[w++] = 0xDE;
+                    // edx (bytes to write) = 1
+                    code[w++] = 0xBA;
+                    code[w++] = 0x01;
+                    w += 3;
+                    // syscall
+                    code[w++] = 0x0F;
+                    code[w++] = 0x05;
+                }
+                // eax = ebx (restore backup)
+                code[w++] = 0x8B;
+                code[w++] = 0xC3;
                 break;
         }
     }
@@ -224,6 +275,10 @@ int OutputFinalExecutable(int outputLen, char* filename)
 
         fclose(fp);
     }
+
+    if (chmod(filename, 0755) != 0)
+        perror("chmod");
+
     return 0;
 }
 
