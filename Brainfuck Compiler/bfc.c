@@ -3,10 +3,11 @@
 
 #define HEADERS_SZ 120
 #define TAPE_SZ 256
+#define CODE_MAX_SZ 65536
 
-char src[8192];
+char src[CODE_MAX_SZ / 4];
 // init to Ehdr+Phdr:
-char code[6144] = {
+char code[CODE_MAX_SZ] = {
     0x7f, 0x45, 0x4c, 0x46, 0x02, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x3e, 0x00, 0x01, 0x00, 0x00, 0x00,
     0x78, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00,
@@ -29,11 +30,10 @@ void Say(char* msg)
 }
 
 
-
 int GetFormattedSourceCode(char* filename)
 {
     Say("Opening source and ignoring unkown characters...");
-    char usrc[16384];
+    char usrc[CODE_MAX_SZ];
     {
         FILE *fp = fopen(filename, "r");
         int ch;
@@ -53,7 +53,7 @@ int GetFormattedSourceCode(char* filename)
 
     int r = 0;
     int w = 0;
-    while (r < 16384 && usrc[r])
+    while (r < 65536 && usrc[r])
     {
         char c = usrc[r++];
         if (
@@ -287,7 +287,6 @@ int main(int argc, char* argv[])
 {
     putchar(10);
     if (argc != 3) {
-        Say("You brainfuck'd up. :3");
         Say("Expected 2 arguments: source and output filenames.");
         return 1;
     }
