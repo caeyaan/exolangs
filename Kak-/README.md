@@ -11,6 +11,8 @@ The instructions are:
 
 In this implementation, the tape is only 2048 cells and the source code can be max. 4096 characters. The creator of this project really likes constraints...
 
+# Todo
+- [x] Make a compiler
+- [ ] Add convenient output
+- [ ] Add implicit loop
 
-> [!NOTE]
-> TODO: Remake as a compiler using Brainfuck Compiler as base
