@@ -8,5 +8,5 @@ Here's the stuff i've been implementing here:
 * **SmollForth**, a forth-like interpreter
 
 Of which:
-* Brainfuck compiler: almost finished
-* HexParser: finished
+* Brainfuck compiler: **almost finished**
+* HexParser: **finished**
