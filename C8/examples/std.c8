@@ -1,0 +1,6 @@
+fn exit()
+{
+    #bin 0x8BD8 // set exit code to eax
+    #bin 0xB83C000000 // eax = syscall 'exit'
+    #bin 0x0F05 // syscall
+}

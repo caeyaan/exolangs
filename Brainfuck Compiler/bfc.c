@@ -1,0 +1,205 @@
+#include <stdio.h>
+
+#define HEADERS_SZ 120
+#define TAPE_SZ 256
+
+char src[8192];
+// init to Ehdr+Phdr:
+char code[6144] = {
+    0x7f, 0x45, 0x4c, 0x46, 0x02, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x3e, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x78, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x38, 0x00, 0x01, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x00, // p_flags x w r
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0xaa, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xaa, 0x00, 0x00, 0x00, // p_filesz, p_memsz
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+};
+
+
+void Say(char* msg)
+{
+    printf("[x.x]» %s\n", msg);
+}
+
+
+
+int GetFormattedSourceCode(char* filename)
+{
+    Say("Opening source and ignoring unkown characters...");
+    char usrc[16384];
+    {
+        FILE *fp = fopen(filename, "r");
+        int ch;
+
+        if (fp == NULL){
+            Say("Unable to open source file.");
+            return -1;
+        }
+
+        int i = 0;
+        while ((ch = fgetc(fp)) != EOF)
+            usrc[i++] = ch;
+
+        fclose(fp);
+        usrc[i] = 0;
+    }
+
+    int r = 0;
+    int w = 0;
+    while (r < 16384 && usrc[r])
+    {
+        char c = usrc[r++];
+        if (
+            c == '+' || c == '-' ||
+            c == ',' || c == '.' ||
+            c == '[' || c == ']' ||
+            c == '<' || c == '>'
+        ) {
+            src[w++] = c;
+            putchar(c);
+        }
+    }
+    putchar(10);
+    putchar(10);
+    return w;
+}
+
+
+int TranslateCharactersToML(int srcLen)
+{
+    if (srcLen == -1) return -1;
+    Say("Translating BF into x86_64...");
+
+    int r = 0;
+    int w = HEADERS_SZ;
+
+    // set tape[0] vaddr
+    {
+        // eax = 0x400082
+        code[w++] = 0xB8;
+        code[w++] = 0x82;
+        code[w++] = 0x00;
+        code[w++] = 0x40;
+        code[w++] = 0x00;
+    }
+    // jump  by 256
+    {
+        code[w++] = 0xE9;
+        code[w++] = 0x00;
+        code[w++] = 0x01;
+        code[w++] = 0x00;
+        code[w++] = 0x00;
+    }
+
+    w += TAPE_SZ;
+    while (r < srcLen)
+    {
+        char c = src[r++];
+
+        // eax is pointer to current cell in tape
+
+        switch (c) {
+            case '+': // inc [eax]
+                code[w++] = 0xFE;
+                code[w++] = 0x00;
+                break;
+            case '-': // dec [eax]
+                code[w++] = 0xFE;
+                code[w++] = 0x08;
+                break;
+            case ',':
+                break;
+            case '.':
+                break;
+            case '[':
+                break;
+            case ']':
+                break;
+            case '>': // inc eax
+                code[w++] = 0xFF;
+                code[w++] = 0xC0;
+                break;
+            case '<': // dec eax
+                code[w++] = 0xFF;
+                code[w++] = 0xC8;
+                break;
+        }
+    }
+    // exit
+    {
+        // edi = [eax]
+        code[w++] = 0x8B;
+        code[w++] = 0x38;
+        // eax = syscall 'exit'
+        code[w++] = 0xB8;
+        code[w++] = 0x3C;
+        code[w++] = 0x00;
+        code[w++] = 0x00;
+        code[w++] = 0x00;
+        // syscall
+        code[w++] = 0x0F;
+        code[w++] = 0x05;
+        // exit code is the cur tape cell value
+    }
+
+    printf("%d bytes\n\n", w);
+    // change p_filesz, p_memsz
+    {
+        // p_filesz is 96th byte
+        code[96] = (w & 0x000000FF);
+        code[97] = (w & 0x0000FF00) >> 8;
+        code[98] = (w & 0x00FF0000) >> 16;
+        code[99] = (w & 0xFF000000) >> 24;
+        // p_memsz is 104th byte
+        code[104] = (w & 0x000000FF);
+        code[105] = (w & 0x0000FF00) >> 8;
+        code[106] = (w & 0x00FF0000) >> 16;
+        code[107] = (w & 0xFF000000) >> 24;
+    }
+    return w;
+}
+
+
+int OutputFinalExecutable(int outputLen, char* filename)
+{
+    if (outputLen == -1) return -1;
+    Say("Preparing final executable...");
+    {
+        FILE *fp = fopen(filename, "wb");
+        if (fp == NULL){
+            Say("Unable to open output file.");
+            return -1;
+        }
+
+        int i = 0;
+        while (i < outputLen)
+            fputc(code[i++], fp);
+
+        fclose(fp);
+    }
+    return 0;
+}
+
+
+int main(int argc, char* argv[])
+{
+    putchar(10);
+    if (argc != 3) {
+        Say("You brainfuck'd up. :3");
+        Say("Expected 2 arguments: source and output filenames.");
+        return 1;
+    }
+    
+    // I'm a big brain fuckass
+    if (!OutputFinalExecutable(TranslateCharactersToML(GetFormattedSourceCode(argv[1])),argv[2]))
+    {
+        Say("Compiled correctly!");
+        return 0;
+    }
+    
+    Say("You brainfuck'd up. :3");
+    return 1;
+}

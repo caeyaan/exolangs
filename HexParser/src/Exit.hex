@@ -1,0 +1,41 @@
+# Usage:
+#   ./Exit
+#   echo $status
+#
+# It exits with status <number you prompted>!
+# NOTE: it DOES work :D
+# (no ai used here. in fact, not even a compiler)
+
+## Ehdr
+7F45 4C46 0201 0100 0000 0000 0000 0000
+0200 3E00 0100 0000 7800 4000 0000 0000
+4000 0000 0000 0000 0000 0000 0000 0000
+0000 0000 4000 3800 0100 0000 0000 0000
+
+## Phdr
+0100 0000 0700 0000 0000 0000 0000 0000
+0000 4000 0000 0000 0000 4000 0000 0000
+AA00 0000 0000 0000         ; p_filesz
+AA00 0000 0000 0000         ; p_memsz
+0010 0000 0000 0000
+
+;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+
+## Read
+B8 00 00 00 00              ; syscall 'read'
+BF 00 00 00 00              ; fd 'stdin'
+BE AC 00 40 00              ; dest 0x4000AC
+BA 01 00 00 00              ; bytes to read: 1
+0F 05
+
+## Retrieve input
+B8 AC 00 40 00              ; eax = 0x4000AC
+8B 38                       ; edi = [eax]
+
+# small ascii to int conversion
+B8 30 00 00 00              ; eax = 48
+29 C7                       ; edi -= eax
+
+## Exit
+B8 3C 00 00 00              ; syscall 'exit'
+0F 05
