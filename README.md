@@ -10,4 +10,6 @@ Here's the stuff i've been implementing here:
 Of which:
 * Brainfuck compiler: **finished**
 * HexParser: **finished**
-* Kak- compiler: almost finished (doesn't have implicit loops yet)
+* Kak- compiler: **finished**
+
+I'm currently designing the next compiler language, will be either SmollForth or an assembly like language.
