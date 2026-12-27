@@ -1,6 +1,6 @@
-# print("hi") in Kak-
+# printing "hi" in Kak-
 
-This is my journey of printing "hi" with Kak-. This is *also* the **actual source code**.
+This is my journey of printing "hi" with Kak-. This is *also* the **actual source code** of thr experiment.
 Compile it if you don't believe me.
 ```sh
 ../Kak- hi.kakm.md hi
@@ -20,22 +20,18 @@ Here it is:
 |0  |1  |1  |0  |
 |---|---|---|---|
 |   | ! | ! |!I!|
-|---|---|---|---|
 
 |1  |0  |0  |0  |
 |---|---|---|---|
 | ! |!I!|!I!|!I!|
-|---|---|---|---|
 
 |0  |1  |1  |0  |
 |---|---|---|---|
 |!I!| ! | ! |!I!|
-|---|---|---|---|
 
 |1  |0  |0  |1  |
 |---|---|---|---|
 | ! |!I!|!I!| ! |
-|---|---|---|---|
 
 
 ## Closing thoughts
