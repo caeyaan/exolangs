@@ -1,11 +1,13 @@
 #include <stdio.h>
+#include <math.h>
 #include <sys/stat.h>
 
 #define HEADERS_SZ 120
-#define TAPE_SZ 256
+int TAPE_SZ = 256;
 #define CODE_MAX_SZ 65536
+#define ABSOLUTELY_MAX_TAPE_SZ 65536
 
-char src[CODE_MAX_SZ / 4];
+char src[CODE_MAX_SZ / 7];
 // init to Ehdr+Phdr:
 char code[CODE_MAX_SZ] = {
     0x7f, 0x45, 0x4c, 0x46, 0x02, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -32,7 +34,7 @@ void Say(char* msg)
 
 int ReadTheSourceAndFindKnownSymbols(char* filename)
 {
-    Say("Opening source and ignoring unkown characters...");
+    Say("Opening source and preprocessing...");
     char usrc[CODE_MAX_SZ];
     {
         FILE *fp = fopen(filename, "r");
@@ -53,7 +55,50 @@ int ReadTheSourceAndFindKnownSymbols(char* filename)
 
     int r = 0;
     int w = 0;
-    while (r < 65536 && usrc[r])
+
+    // preprocess `.tapesz[x]` at beginning of file
+    {
+        if (
+            usrc[r + 0] == '.' &&
+            usrc[r + 1] == 't' &&
+            usrc[r + 2] == 'a' &&
+            usrc[r + 3] == 'p' &&
+            usrc[r + 4] == 'e' &&
+            usrc[r + 5] == 's' &&
+            usrc[r + 6] == 'z' &&
+            usrc[r + 7] == '['
+        ) {
+            Say("Preprocess directive found!");
+
+            r += 8;
+            int possibleTapeSize[32];
+
+            while (usrc[r] != ']' && r < CODE_MAX_SZ)
+                r++;
+
+            r--;
+            int endOfNumber = r;
+
+            TAPE_SZ = 0;
+            while (usrc[r] != '[')
+            {
+                int i = r - 8;
+                possibleTapeSize[i] = usrc[r] - '0';
+                TAPE_SZ += possibleTapeSize[i] * pow(10, endOfNumber - r);
+                r--;
+            }
+            TAPE_SZ = (unsigned _BitInt(32)) TAPE_SZ;
+            if (TAPE_SZ > ABSOLUTELY_MAX_TAPE_SZ)
+            {
+                Say(".tapesz too big.");
+                TAPE_SZ = ABSOLUTELY_MAX_TAPE_SZ;
+            }
+            printf("Tape size set to %d cells\n", TAPE_SZ);
+        }
+    }
+
+    // ignore comments
+    while (r < CODE_MAX_SZ && usrc[r])
     {
         char c = usrc[r++];
         if (
@@ -160,10 +205,10 @@ int ConvertUnderstandingIntoActions(int srcLen)
 
         // ecx = 256 (loop counter)
         code[w++] = 0xB9;
-        code[w++] = 0x00;
-        code[w++] = 0x01;
-        code[w++] = 0x00;
-        code[w++] = 0x00;
+        code[w++] = (TAPE_SZ & 0x000000FF);
+        code[w++] = (TAPE_SZ & 0x0000FF00) >> 8;
+        code[w++] = (TAPE_SZ & 0x00FF0000) >> 16;
+        code[w++] = (TAPE_SZ & 0xFF000000) >> 24;
 
         // convert:
 
@@ -219,10 +264,10 @@ int ConvertUnderstandingIntoActions(int srcLen)
         code[w++] = 0x00;
         // edx (bytes to write) = 256
         code[w++] = 0xBA;
-        code[w++] = 0x00;
-        code[w++] = 0x01;
-        code[w++] = 0x00;
-        code[w++] = 0x00;
+        code[w++] = (TAPE_SZ & 0x000000FF);
+        code[w++] = (TAPE_SZ & 0x0000FF00) >> 8;
+        code[w++] = (TAPE_SZ & 0x00FF0000) >> 16;
+        code[w++] = (TAPE_SZ & 0xFF000000) >> 24;
         // syscall
         code[w++] = 0x0F;
         code[w++] = 0x05;
