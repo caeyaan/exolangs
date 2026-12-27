@@ -57,10 +57,10 @@ int ReadTheSourceAndFindKnownSymbols(char* filename)
     {
         char c = usrc[r++];
         if (
-            c == '!' || c == 'I'
+            c == '!' || c == 'I' || c == 'X'
         ) {
             src[w++] = c;
-            putchar(c);
+            putchar(c); // 65
         }
     }
     putchar(10);
@@ -124,8 +124,23 @@ int ConvertUnderstandingIntoActions(int srcLen)
                 code[w++] = 0xFF;
                 code[w++] = 0xC8;
                 break;
+            case 'X': // NOP
+                for (int i = 0; i < 7; i++)
+                    code[w++] = 0x90;
+                break;
         }
     }
+    // Implicit loop
+    /*{
+        // cmp [eax], 255
+        code[w++] = 0x80;
+        code[w++] = 0x38;
+        code[w++] = 0xFF;
+
+        // jne, skip 7 + 3 bytes
+        code[w++] = 0x75;
+        code[w++] = 0x0A;
+    } */
     // Convert Tape to ASCII
     {
         // esi = tape start (0x400082)

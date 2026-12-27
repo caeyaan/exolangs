@@ -11,8 +11,17 @@ The instructions are:
 
 In this implementation, the tape is only 2048 cells and the source code can be max. 4096 characters. The creator of this project really likes constraints...
 
-# Todo
-- [x] Make a compiler
-- [x] Add convenient output
-- [ ] Add implicit loop
+## Reserved characters
 
+Unkown characters are interpreted as comments (**not** as instructions).
+Then of course `!` and `I` are interpreted as instructions.
+
+Finally, the `X` character is interpreted as a no-op and is so included as a NOP in the final executable. It can be skipped etc.
+
+> [!NOTE]
+> Usage example for `X`:
+> ```Kak-
+> I_!IX!        the '_' can be any instruction
+> ```
+
+Generally, you should write your comments all lowercase and without `!`. If you do follow those rules, you'll likely be fine.
