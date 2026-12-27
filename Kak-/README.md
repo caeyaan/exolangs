@@ -7,9 +7,9 @@ The instructions are:
 - `I`: if bit is 0 the next instruction will be skipped, then it moves the pointer to the left.
 
 > [!NOTE]
-> The original Kak- also has an implicit loop, which is not implemented here.
+> An implicit loop is implemented. If current cell is 0, jumps back to the beginning of the program.
 
-In this implementation, the tape is only 2048 cells and the source code can be max. 4096 characters. The creator of this project really likes constraints...
+In this implementation, the tape is only 256 cells and the source code can be max. 4096 characters.
 
 ## Reserved characters
 

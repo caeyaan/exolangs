@@ -96,6 +96,8 @@ int ConvertUnderstandingIntoActions(int srcLen)
     }
 
     w += TAPE_SZ;
+    const int CODE_START = w;
+
     while (r < srcLen)
     {
         // eax is pointer to current cell in tape
@@ -131,16 +133,22 @@ int ConvertUnderstandingIntoActions(int srcLen)
         }
     }
     // Implicit loop
-    /*{
+    {
         // cmp [eax], 255
         code[w++] = 0x80;
         code[w++] = 0x38;
         code[w++] = 0xFF;
 
-        // jne, skip 7 + 3 bytes
-        code[w++] = 0x75;
-        code[w++] = 0x0A;
-    } */
+        // jne back to...
+        code[w++] = 0x0F;
+        code[w++] = 0x85;
+        // CODE_START
+        const int codeStartOffset = CODE_START - w + 4;
+        code[w++] = (codeStartOffset & 0x000000FF);
+        code[w++] = (codeStartOffset & 0x0000FF00) >> 8;
+        code[w++] = (codeStartOffset & 0x00FF0000) >> 16;
+        code[w++] = (codeStartOffset & 0xFF000000) >> 24;
+    }
     // Convert Tape to ASCII
     {
         // esi = tape start (0x400082)
