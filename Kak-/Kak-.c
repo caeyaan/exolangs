@@ -89,10 +89,10 @@ int ConvertUnderstandingIntoActions(int srcLen)
     // jump  by 256
     {
         code[w++] = 0xE9;
-        code[w++] = 0x00;
-        code[w++] = 0x01;
-        code[w++] = 0x00;
-        code[w++] = 0x00;
+        code[w++] = (TAPE_SZ & 0x000000FF);
+        code[w++] = (TAPE_SZ & 0x0000FF00) >> 8;
+        code[w++] = (TAPE_SZ & 0x00FF0000) >> 16;
+        code[w++] = (TAPE_SZ & 0xFF000000) >> 24;
     }
 
     w += TAPE_SZ;
